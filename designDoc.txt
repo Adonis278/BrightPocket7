@@ -1,0 +1,572 @@
+1. Project Overview
+
+Name (placeholder): BrightPocket
+Goal: Help community members see where their money goes, set goals, and build healthier financial habits using AI-driven insights.
+
+Core value props:
+
+Connect all accounts in one place (via Plaid or similar).
+
+Auto-categorize spending and show simple, visual summaries.
+
+Let users set goals and get personalized nudges and insights.
+
+Feel welcoming, non-judgmental, and “human”, not cold/finance-y.
+
+2. Tech Stack
+
+Frontend: Next.js (App Router), React, TypeScript (optional but recommended)
+
+Styling: Tailwind CSS
+
+Backend: Firebase
+
+Firebase Authentication
+
+Firestore (NoSQL database)
+
+Cloud Functions (for Plaid token exchange / webhooks)
+
+Firebase Storage (if needed for avatars, etc.)
+
+Third-party: Plaid (or similar open banking API) for account + transaction data
+
+3. IA & Page List (All the pages we’ll detail)
+
+Landing / Marketing Page – /
+
+Auth (Sign Up / Log In) – /auth (tabbed or separate routes /auth/login, /auth/signup)
+
+Onboarding Questionnaire – /onboarding
+
+Connect Accounts – /connect-accounts
+
+Dashboard Overview – /dashboard
+
+Transactions & Categories – /transactions
+
+Goals & Plans – /goals
+
+Insights & Coach Chat – /coach
+
+Profile & Settings – /settings
+
+4. Visual Design System
+4.1 Color Palette (Fintech + Trust + Friendly)
+
+Use Tailwind’s built-in colors where possible for ease:
+
+Brand / Primary:
+
+Primary: blue-600 (#2563EB) – buttons, key highlights
+
+Primary soft: blue-50 / blue-100 for backgrounds
+
+Support / State:
+
+Success: emerald-500 (#22C55E) – goals progress, positive trends
+
+Warning: amber-500 (#F59E0B)
+
+Error: rose-500 (#F43F5E)
+
+Neutrals:
+
+Background: slate-50 (#F8FAFC)
+
+Surface cards: white
+
+Text primary: slate-900
+
+Text secondary: slate-600
+
+Borders: slate-200
+
+Accent:
+
+Accent: cyan-400 (#22D3EE) – subtle accent lines, small UI highlights
+
+Atmosphere:
+Use soft gradients, like:
+
+bg-gradient-to-br from-blue-50 via-slate-50 to-emerald-50
+
+
+on key hero sections. All cards should be rounded-xl / rounded-2xl, light shadows, lots of white space.
+
+4.2 Typography
+
+Base font: something like Inter or Nunito (friendly).
+
+Tailwind classes:
+
+Headings: text-2xl md:text-3xl font-semibold tracking-tight
+
+Section titles: text-xl font-semibold
+
+Body: text-sm md:text-base text-slate-600
+
+4.3 Component Patterns
+
+Reusable components (all styled with Tailwind):
+
+<AppShell>: shared layout with sidebar/top nav (for authenticated pages).
+
+<PrimaryButton>: bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 py-2.
+
+<Card>: rounded-2xl bg-white shadow-sm border border-slate-100 p-4.
+
+<Tag>: pill-style category chips (e.g., bg-blue-50 text-blue-700 rounded-full px-3 py-1 text-xs).
+
+<ProgressBar>: thin rounded bar for goals.
+
+<ChartCard>: card with chart + headline metric.
+
+<EmptyState>: icon + friendly message + primary button.
+
+5. Page-by-Page Design
+5.1 Landing / Marketing Page – /
+
+Purpose: Explain the app in simple language and encourage sign-up.
+
+Layout:
+
+Hero section (top):
+
+Left: Headline (“Understand Your Money. Build Better Habits.”), short subtext, “Get started” button.
+
+Right: Screenshot-style card mock of dashboard (spending pie chart + goals).
+
+Value props section:
+
+3–4 cards: “Connect all your accounts”, “See where your money really goes”, “Set goals & stay on track”.
+
+Community impact section:
+
+Explain how this improves financial health for individuals & community.
+
+How it works (3-step):
+
+Connect accounts.
+
+Tell us your goals.
+
+Get personalized insights.
+
+Footer:
+
+Links: About, Privacy, Terms, Contact.
+
+Key components:
+
+Navbar (logo + “Sign In” / “Get Started”).
+
+HeroSection, FeatureCards, Footer.
+
+States:
+
+Mobile: stacked layout; hero image below text.
+
+5.2 Auth Page – /auth
+
+Purpose: Handle login / signup in a friendly, non-intimidating way.
+
+Layout:
+
+Two-column on desktop:
+
+Left: friendly illustration or gradient panel with a short message like “We’re here to help, not judge.”
+
+Right: Card with tabs: “Sign In” / “Create account”.
+
+Sign Up fields:
+
+Name, Email, Password, Confirm Password
+
+“Continue with Google” (Firebase Auth provider)
+
+Sign In fields:
+
+Email, Password
+
+“Forgot password?” link
+
+Design:
+
+Card: max-w-md mx-auto rounded-2xl bg-white shadow-lg p-6
+
+Warm, supportive copy: “Welcome back, let’s check in on your goals.”
+
+Firebase:
+
+Use Firebase Auth (email/password + Google).
+
+On success: redirect to /onboarding for new users, /dashboard for returning.
+
+5.3 Onboarding Questionnaire – /onboarding
+
+Purpose: Capture user goals + context to personalize insights.
+
+Flow:
+
+Stepper at top: Profile → Goals → Habits.
+
+Step 1 (Profile basics):
+
+Approx monthly income range (select).
+
+Financial confidence (1–5 slider).
+
+Step 2 (Goals):
+
+Goals multi-select: “Pay off debt”, “Save for emergency fund”, “Stop living paycheck-to-paycheck”, etc.
+
+Time horizon (short, medium, long).
+
+Step 3 (Habits):
+
+Quick yes/no chips: “I track my spending regularly”, “I often rely on credit cards for essentials.”
+
+Preferred tone: “gentle encouragement” vs “direct”.
+
+UI:
+
+Single-column form, card in center.
+
+Progress indicator at top (Step 1 of 3).
+
+Data:
+
+Store in Firestore under users/{uid}:
+
+incomeRange, goals[], confidenceScore, tonePreference, etc.
+
+CTA:
+
+“Continue” button at each step; final step: “Finish & connect accounts” → /connect-accounts.
+
+5.4 Connect Accounts – /connect-accounts
+
+Purpose: Let users securely connect their bank/financial accounts via Plaid.
+
+Layout:
+
+Header: “Connect your accounts” + small copy “We use bank-level security and never see your credentials.”
+
+Card:
+
+Step explanation (1–3 bullet list).
+
+“Connect an account” primary button → opens Plaid Link.
+
+Below:
+
+List of already connected accounts with subtle badges and balances.
+
+State if none: “No accounts connected yet.”
+
+Design:
+
+Soft trust cues: lock icon, small text about encryption.
+
+Use bg-blue-50 or bg-emerald-50 subtle backgrounds.
+
+Data:
+
+Firebase Firestore:
+
+accounts collection with provider, name, lastSynced, type.
+
+Cloud Functions handle:
+
+Exchanging public token → access token (secure, not in client).
+
+Writing metadata to Firestore.
+
+Setting up webhooks for new transactions.
+
+Navigation:
+
+Once at least one account is connected, user can “Go to my dashboard” (/dashboard).
+
+5.5 Dashboard Overview – /dashboard
+
+Purpose: High-level summary of user’s financial health.
+
+Layout (Desktop):
+
+Top bar (inside AppShell):
+Logo + Section title (“Dashboard”) + user avatar menu.
+
+Main grid:
+
+Row 1:
+
+Left: “Spending this month” Card
+
+Big number (e.g., $1,245), comparison vs last month (+8%).
+
+Right: “Goals progress” Card
+
+Mini progress bars: “Emergency Fund: 35%”, “Pay off Credit Card: 12%”.
+
+Row 2:
+
+Left: Pie or donut chart by category for current month.
+
+Right: “This week’s insights” Card
+
+2–3 bullet insights with friendly tone:
+“Nice! You spent 20% less on eating out compared to last month.”
+
+Row 3:
+
+“Upcoming bills & alerts” list
+
+“Recent transactions” mini table (last 5).
+
+Mobile:
+
+Stack cards vertically.
+
+Data:
+
+Firestore aggregated docs:
+
+monthlySummary, categorySummary, goalsSummary, alerts.
+
+UX tone:
+
+Supportive phrasing, not shaming.
+Use success accent colors when user is doing well.
+
+5.6 Transactions & Categories – /transactions
+
+Purpose: Give users detailed view of their transactions and control over categories.
+
+Layout:
+
+Filters bar at top:
+
+Date range selector, account filter dropdown, category filter, search input.
+
+Main section:
+
+Table/List of transactions:
+
+Date
+
+Merchant
+
+Category (dropdown or tag)
+
+Amount (positive/negative formatting)
+
+Each row is clickable to expand detail drawer.
+
+Right side (desktop):
+
+Quick stats card: “Top categories this month”, small bar chart.
+
+Design UI details:
+
+Use text-emerald-600 for income, text-rose-600 for spending amounts.
+
+Category tags:
+bg-slate-100 text-slate-700 rounded-full px-3 py-1 text-xs.
+
+Interactions:
+
+User can re-categorize a transaction from a dropdown.
+
+Confirmation toast: “Updated category to ‘Groceries’”.
+
+Data:
+
+Firestore transactions collection:
+
+userId, accountId, date, merchant, amount, category, rawCategory, isRecurring, notes.
+
+5.7 Goals & Plans – /goals
+
+Purpose: Let users create, view, and track financial goals.
+
+Layout:
+
+Header section:
+
+“Your goals” + “Add goal” primary button.
+
+Goals grid:
+
+Each goal in a Card:
+
+Goal name (“Emergency Fund”)
+
+Target amount, current progress
+
+Progress bar (e.g., bg-emerald-500)
+
+Estimated completion date, based on saving pattern.
+
+Add/Edit Goal Modal:
+
+Fields: goal name, target amount, deadline, priority, linked account.
+
+Optional: “Minimum monthly contribution to stay on track.”
+
+Behavior:
+
+AI can suggest:
+
+“If you save $150/month, you’ll reach this goal by May 2026.”
+
+Use subtle micro-copy: “You’re 25% of the way there, keep going!”
+
+Data:
+
+Firestore goals collection:
+
+userId, name, targetAmount, currentAmount, monthlyTarget, priority, deadline, status.
+
+5.8 Insights & Coach Chat – /coach
+
+Purpose: Provide AI-driven insights and conversational coaching.
+
+Layout:
+
+Two-column (desktop):
+
+Left: Chat interface.
+
+Right: “Insight cards” and quick actions.
+
+Chat interface:
+
+Messages with bubbles (user right, AI left).
+
+Quick prompt buttons like: “How did I spend this week?”, “Where can I cut back?”, “Am I on track for my goals?”
+
+Insight cards:
+
+“This week you spent 15% more on rideshare.”
+
+“You could redirect $80/month from subscriptions to your emergency fund.”
+
+Tone:
+
+Friendly, positive, supportive.
+Example AI responses: “Great question! Here’s what I’m seeing in your spending…”
+
+Data:
+
+Chat history stored in Firestore coachingSessions (or ephemeral if you prefer).
+
+Insights computed either:
+
+On-demand via Cloud Function.
+
+Or pre-aggregated nightly.
+
+5.9 Profile & Settings – /settings
+
+Purpose: Handle user preferences, security, and data controls.
+
+Sections:
+
+Profile: Name, email, avatar.
+
+Preferences:
+
+Notification frequency (weekly summary, alerts).
+
+Tone (gentle / direct).
+
+Security:
+
+Manage connected accounts (list with “Disconnect”).
+
+Password change (if not using SSO only).
+
+Data & Privacy:
+
+“Download my data” (future).
+
+“Delete my account & data” (respect privacy).
+
+Design:
+
+Use grouped setting cards with clear headings.
+
+Use icons (shield, bell, user) to break up sections.
+
+Firebase:
+
+Profile + settings stored in users/{uid} and userSettings/{uid}.
+
+6. Firebase Data Model (High-level)
+
+Collections (example):
+
+users
+
+displayName, email, createdAt, tonePreference, incomeRange, goals[] (basic)
+
+accounts
+
+userId, provider, name, type, lastSynced
+
+transactions
+
+userId, accountId, date, amount, merchant, category, rawCategory, isRecurring
+
+goals
+
+userId, name, targetAmount, currentAmount, monthlyTarget, deadline, status
+
+summaries
+
+userId, month, totalIncome, totalSpending, byCategory {category: amount}
+
+insights
+
+userId, createdAt, type, message, severity
+
+Optional:
+
+coachingSessions for chat logs.
+
+7. Next.js Structure (App Router)
+
+Example structure:
+
+/app
+  /layout.tsx            // AppShell for authed routes
+  /page.tsx              // Landing page
+  /auth
+    /login/page.tsx
+    /signup/page.tsx
+  /onboarding/page.tsx
+  /connect-accounts/page.tsx
+  /dashboard/page.tsx
+  /transactions/page.tsx
+  /goals/page.tsx
+  /coach/page.tsx
+  /settings/page.tsx
+
+
+Use Server Components for pages when possible.
+
+Use Client Components for charts, interactive filters, and chat.
+
+8. Implementation Notes (Tailwind + Feel)
+
+Use rounded-2xl, shadow-sm, border-slate-100 for all cards.
+
+Consistent spacing: p-4 / p-6, gap-4 / gap-6.
+
+Maintain lots of white space, avoid clutter.
+
+Use bg-gradient-to-br from-blue-50 via-slate-50 to-emerald-50 on hero and some headers to feel fresh and welcoming.
+
+Use supporting icons (lucide or heroicons) to make things feel friendly and less “spreadsheety”.
